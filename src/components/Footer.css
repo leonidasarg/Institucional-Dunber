@@ -1,6 +1,6 @@
 .site-footer {
-  background: var(--bordo-deep);
-  color: #fbe9e6;
+  background: var(--bordo);
+  color: var(--crema);
   padding-top: clamp(64px, 8vw, 100px);
 }
 .site-footer__grid {
@@ -15,7 +15,7 @@
 }
 .site-footer__brand p {
   max-width: 34ch;
-  color: #f3cfc9;
+  color: var(--crema);
 }
 .site-footer__title {
   font-size: 1.25rem;
@@ -32,7 +32,7 @@
 }
 .site-footer a {
   text-decoration: none;
-  color: #fbe9e6;
+  color: var(--crema);
 }
 .site-footer a:hover {
   color: #fff;
@@ -47,7 +47,7 @@
   padding-block: 24px 96px;
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 0.9rem;
-  color: #e6b7b0;
+  color: var(--crema);
 }
 @media (max-width: 860px) {
   .site-footer__grid {
