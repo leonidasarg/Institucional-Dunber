@@ -12,7 +12,7 @@ const REVIEWS = [
   { name: 'Lucas Brizuela', place: 'Rotisería en Chamical', when: 'hace 5 días', stars: 5, text: 'Hago el pedido por WhatsApp en dos minutos y al otro día lo tengo. Súper práctico para un negocio chico.' },
 ];
 
-const COLORS = ['#e30d04', '#8e0a05', '#4a4a4a', '#c46a00', '#1f5fa8', '#1e8e4e'];
+const COLORS = ['#e30d04', '#8e0a05', '#4a4a4a', '#111111'];
 
 function Card({ r, i }) {
   const ref = useRef(null);
