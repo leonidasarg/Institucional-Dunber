@@ -28,6 +28,7 @@ export default function Particles({
   hoverRadius = 90,
   cameraDistance = 20,
   variation = 1,
+  trail = 0,
   className = '',
 }) {
   const canvasRef = useRef(null);
@@ -124,7 +125,16 @@ export default function Particles({
       mouse.nx += (mouse.tnx - mouse.nx) * 0.05;
       mouse.ny += (mouse.tny - mouse.ny) * 0.05;
 
-      ctx.clearRect(0, 0, w, h);
+      if (trail > 0 && !reduce) {
+        // Estela: en vez de borrar todo, se desvanece el cuadro anterior
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = `rgba(0,0,0,${1 - trail})`;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+      } else {
+        ctx.clearRect(0, 0, w, h);
+      }
       const cx = w / 2;
       const cy = h / 2;
       const rotY = t * 0.6;

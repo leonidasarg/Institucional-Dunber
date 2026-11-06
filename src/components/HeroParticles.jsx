@@ -18,6 +18,7 @@ export default function HeroParticles() {
       hoverRadius={90}
       cameraDistance={34}
       variation={2}
+      trail={0.72}
     />
   );
 }
