@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { animate, createTimeline, createAnimatable, stagger } from 'animejs';
+import { animate, createTimeline, stagger } from 'animejs';
 import './Truck.css';
 
+// El camión mira a la derecha (avanza hacia adelante, en el sentido de lectura)
 const WHEELS = [
-  { cx: 96, cy: 238 },
-  { cx: 372, cy: 238 },
-  { cx: 446, cy: 238 },
+  { cx: 464, cy: 238 },
+  { cx: 188, cy: 238 },
+  { cx: 114, cy: 238 },
 ];
 
 function Wheel({ cx, cy }) {
@@ -36,19 +37,19 @@ export default function Truck() {
 
     const anims = [];
 
-    // Ruedas girando (el camión mira a la izquierda: giro antihorario)
+    // Ruedas girando hacia adelante (sentido horario)
     const wheels = animate(q('.truck__wheel'), {
-      rotate: '-1turn',
+      rotate: '1turn',
       duration: 420,
       ease: 'linear',
       loop: true,
     });
     anims.push(wheels);
 
-    // Llegada: entra desde la derecha y frena con rebote
+    // Llegada: entra desde la izquierda y frena con rebote
     const tl = createTimeline({ defaults: { ease: 'outExpo' } });
-    tl.add(el.querySelector('.truck__drive'), { x: [520, 0], duration: 1600, ease: 'outBack(1.1)' })
-      .add(el.querySelector('.truck__body'), { rotate: [0, -2.4, 0], duration: 700, ease: 'outElastic(1, .5)' }, '-=500')
+    tl.add(el.querySelector('.truck__drive'), { x: [-520, 0], duration: 1600, ease: 'outBack(1.1)' })
+      .add(el.querySelector('.truck__body'), { rotate: [0, 2.4, 0], duration: 700, ease: 'outElastic(1, .5)' }, '-=500')
       .add(wheels, { speed: [3, 0.35], duration: 1600, ease: 'outQuad' }, 0)
       .add(q('.truck__speed line'), { opacity: [0.9, 0], duration: 800 }, 900);
     anims.push(tl);
@@ -68,7 +69,7 @@ export default function Truck() {
     // Humo del escape
     anims.push(
       animate(q('.truck__puff'), {
-        x: [0, 46],
+        x: [0, -46],
         y: [0, -34],
         scale: [0.4, 1.8],
         opacity: [0.7, 0],
@@ -79,7 +80,7 @@ export default function Truck() {
       })
     );
 
-    // Línea de ruta que se desplaza
+    // Línea de ruta: se desplaza hacia atrás (izquierda) mientras el camión avanza
     anims.push(
       animate(el.querySelector('.truck__road'), {
         strokeDashoffset: [0, 88],
@@ -89,27 +90,8 @@ export default function Truck() {
       })
     );
 
-    // Inclinación siguiendo el mouse
-    const tilt = createAnimatable(el.querySelector('.truck__tilt'), {
-      rotate: { unit: 'deg', duration: 900 },
-      x: { duration: 1100 },
-      y: { duration: 1100 },
-      ease: 'outQuart',
-    });
-    const onMove = (e) => {
-      const r = el.getBoundingClientRect();
-      const nx = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
-      const ny = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
-      tilt.rotate(nx * -5);
-      tilt.x(nx * 30);
-      tilt.y(ny * 16);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-
     return () => {
-      window.removeEventListener('pointermove', onMove);
       anims.forEach((a) => a.revert && a.revert());
-      tilt.revert && tilt.revert();
     };
   }, []);
 
@@ -134,7 +116,7 @@ export default function Truck() {
       <div className={`truck__bubble ${bubble ? 'is-on' : ''}`} aria-hidden="true">
         ¡Llegamos a tu negocio!
       </div>
-      <div className="truck__tilt">
+      <div className="truck__frame">
         <svg
           className="truck__svg"
           viewBox="0 0 560 300"
@@ -154,12 +136,15 @@ export default function Truck() {
               <stop offset="0" stopColor="#fff6c9" stopOpacity="0.95" />
               <stop offset="1" stopColor="#fff6c9" stopOpacity="0" />
             </radialGradient>
+            <clipPath id="tk-coke">
+              <circle cx="336" cy="112" r="44" />
+            </clipPath>
           </defs>
 
           <g className="truck__speed" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.9">
-            <line x1="512" y1="90" x2="556" y2="90" opacity="0" />
-            <line x1="520" y1="130" x2="556" y2="130" opacity="0" />
-            <line x1="508" y1="170" x2="550" y2="170" opacity="0" />
+            <line x1="4" y1="90" x2="48" y2="90" opacity="0" />
+            <line x1="4" y1="130" x2="40" y2="130" opacity="0" />
+            <line x1="10" y1="170" x2="52" y2="170" opacity="0" />
           </g>
 
           <line className="truck__road" x1="0" y1="282" x2="560" y2="282" stroke="rgba(255,255,255,.55)" strokeWidth="4" strokeDasharray="48 40" strokeLinecap="round" />
@@ -167,11 +152,12 @@ export default function Truck() {
           <g className="truck__drive">
             <ellipse cx="270" cy="270" rx="250" ry="10" fill="rgba(60,0,0,.35)" />
             {[0, 1, 2].map((i) => (
-              <circle key={i} className="truck__puff" cx="512" cy="226" r="9" fill="rgba(255,255,255,.75)" opacity="0" />
+              <circle key={i} className="truck__puff" cx="48" cy="226" r="9" fill="rgba(255,255,255,.75)" opacity="0" />
             ))}
 
             <g className="truck__shake" style={{ transformOrigin: '270px 268px' }}>
-              <g className="truck__body" style={{ transformOrigin: '270px 240px' }}>
+              <g className="truck__body" style={{ transformOrigin: '290px 240px' }}>
+                <g transform="matrix(-1 0 0 1 560 0)">
                 {/* chasis */}
                 <rect x="24" y="214" width="490" height="16" rx="5" fill="#2a2222" />
                 <rect x="500" y="218" width="22" height="7" rx="3" fill="#4a4040" />
@@ -180,7 +166,6 @@ export default function Truck() {
                 <rect x="152" y="34" width="354" height="182" rx="14" fill="url(#tk-box)" />
                 <rect x="152" y="34" width="354" height="182" rx="14" fill="none" stroke="#8e0a05" strokeOpacity=".35" strokeWidth="2" />
                 <path d="M160 186 C 250 210, 380 140, 498 120 L498 150 C 390 166, 270 220, 160 206 Z" fill="#fff" opacity=".95" />
-                <image href="/img/logo-dunber-blanco.png" x="214" y="58" width="236" height="109" />
                 <rect x="152" y="34" width="354" height="10" rx="5" fill="#fff" opacity=".18" />
 
                 {/* cabina */}
@@ -196,6 +181,19 @@ export default function Truck() {
                 <rect x="16" y="160" width="16" height="14" rx="4" fill="#fff3c4" stroke="#8e0a05" strokeWidth="2" />
                 <path className="truck__beam" d="M18 167 L-60 140 L-60 196 Z" fill="url(#tk-beam)" opacity="0" />
                 <rect x="20" y="180" width="26" height="4" rx="2" fill="#8e0a05" opacity=".5" />
+                </g>
+
+                {/* logos sobre la caja (fuera del espejo para que se lean bien) */}
+                <image href="/img/logo-dunber-blanco.png" x="74" y="62" width="196" height="91" />
+                <circle cx="336" cy="112" r="50" fill="#fff" />
+                <image
+                  href="/img/marcas/coca-cola.png"
+                  x="276"
+                  y="55"
+                  width="120"
+                  height="113"
+                  clipPath="url(#tk-coke)"
+                />
               </g>
             </g>
 

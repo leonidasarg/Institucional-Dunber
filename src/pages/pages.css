@@ -1,10 +1,28 @@
 .page-hero {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background:
-    radial-gradient(90% 120% at 90% 0%, #ff2a1f 0%, transparent 55%),
+    radial-gradient(120% 90% at 80% 20%, #ff2a1f 0%, transparent 55%),
+    radial-gradient(90% 80% at 10% 100%, var(--bordo) 0%, transparent 60%),
     var(--rojo);
   color: #fff;
+  min-height: min(62svh, 560px);
+  display: flex;
+  align-items: center;
   padding: clamp(140px, 16vw, 200px) 0 clamp(90px, 10vw, 130px);
+}
+.page-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.page-hero__inner {
+  position: relative;
+  pointer-events: none;
+}
+.page-hero__inner > * {
+  pointer-events: auto;
 }
 .page-hero h1 {
   font-size: clamp(3.4rem, 9vw, 6rem);
@@ -174,6 +192,7 @@
   font-size: 0.95rem;
 }
 .field input,
+.field select,
 .field textarea {
   font: inherit;
   width: 100%;
@@ -190,12 +209,14 @@
   color: #7a7064;
 }
 .field input:focus,
+.field select:focus,
 .field textarea:focus {
   outline: none;
   border-color: var(--rojo);
   box-shadow: 0 0 0 4px rgba(227, 13, 4, 0.15);
 }
 .field.has-error input,
+.field.has-error select,
 .field.has-error textarea {
   border-color: var(--rojo);
 }
@@ -204,10 +225,32 @@
   font-size: 0.92rem;
   font-weight: 500;
 }
+.field select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23e30d04' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+.field select.is-empty {
+  color: #7a7064;
+}
+.field select option {
+  color: var(--negro);
+}
 .contact__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 12px 18px;
+}
+.contact__hint {
+  color: var(--gris);
+  font-size: 0.95rem;
+}
+.contact__form {
+  scroll-margin-top: 110px;
 }
 .contact__msg {
   padding: 14px 18px;

@@ -1,15 +1,13 @@
 // Datos de contacto y enlaces del sitio.
-// TODO Dunber: reemplazar los valores marcados como PENDIENTE por los reales.
 
 export const SITE = {
   name: 'Dunber S.A.',
-  // PENDIENTE: número de WhatsApp en formato internacional, sin + ni espacios (ej: 5493804123456)
-  whatsapp: '5493800000000',
-  whatsappDisplay: '+54 9 380 000-0000',
-  // PENDIENTE: casilla donde llegan las consultas del formulario
-  email: 'contacto@dunber.com.ar',
-  // PENDIENTE: dirección de la tienda online donde se hacen los pedidos
-  storeUrl: '',
+  // WhatsApp en formato internacional, sin + ni espacios
+  whatsapp: '5493826401559',
+  whatsappDisplay: '+54 9 3826 40-1559',
+  email: 'hola@dunber.com.ar',
+  storeUrl: 'https://dunberbebidas.com.ar',
+  storeDisplay: 'dunberbebidas.com.ar',
   instagram: '',
   facebook: '',
 };

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { IconMenu, IconClose, IconWhatsApp } from './Icons.jsx';
-import { waLink } from '../config.js';
+import { IconMenu, IconClose } from './Icons.jsx';
 import './Header.css';
 
 const LINKS = [
@@ -47,9 +46,9 @@ export default function Header() {
               </li>
             ))}
             <li className="site-nav__cta">
-              <a className="btn btn--wa" href={waLink()} target="_blank" rel="noopener noreferrer">
-                <IconWhatsApp /> Escribinos
-              </a>
+              <Link className="btn" to="/contacto#formulario">
+                Quiero ser cliente
+              </Link>
             </li>
           </ul>
         </nav>

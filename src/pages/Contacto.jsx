@@ -5,20 +5,23 @@ import { SITE, DEPOSITS, waLink } from '../config.js';
 import { IconWhatsApp, IconMail, IconArrow } from '../components/Icons.jsx';
 import './pages.css';
 
-const EMPTY = { nombre: '', negocio: '', localidad: '', telefono: '', email: '', mensaje: '' };
+const EMPTY = { nombre: '', negocio: '', tipo: '', localidad: '', telefono: '', email: '', mensaje: '' };
+
+const TIPOS = ['Kiosco', 'Supermercado', 'Almacén', 'Restaurant', 'Otro'];
 
 export default function Contacto() {
   const ref = useRef(null);
   useReveal(ref);
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // idle | sending | ok | error
+  const [sent, setSent] = useState(false);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const validate = () => {
     const e = {};
     if (!form.nombre.trim()) e.nombre = 'Escribí tu nombre.';
+    if (!form.tipo) e.tipo = 'Elegí qué tipo de negocio tenés.';
     if (!form.localidad.trim()) e.localidad = 'Contanos en qué localidad está tu negocio.';
     if (!/^[\d\s()+-]{8,}$/.test(form.telefono.trim())) e.telefono = 'Ingresá un teléfono con código de área, por ejemplo 380 4123456.';
     if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'Revisá el email: parece incompleto.';
@@ -27,37 +30,44 @@ export default function Contacto() {
     return Object.keys(e).length === 0;
   };
 
-  const submit = async (ev) => {
+  // Por ahora la consulta se envía por WhatsApp con los datos ya cargados.
+  // Cuando esté configurado el mail, se puede sumar el envío a SITE.email acá.
+  const buildMessage = () =>
+    [
+      'Hola Dunber, quiero ser cliente.',
+      `*Nombre:* ${form.nombre.trim()}`,
+      form.negocio.trim() && `*Negocio:* ${form.negocio.trim()}`,
+      `*Tipo de cliente:* ${form.tipo}`,
+      `*Localidad:* ${form.localidad.trim()}`,
+      `*Teléfono:* ${form.telefono.trim()}`,
+      form.email.trim() && `*Email:* ${form.email.trim()}`,
+      `*Consulta:* ${form.mensaje.trim()}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+  const submit = (ev) => {
     ev.preventDefault();
     if (!validate()) return;
-    setStatus('sending');
-    try {
-      // Envío por FormSubmit: la primera vez llega un mail a SITE.email para activar el formulario.
-      const res = await fetch(`https://formsubmit.co/ajax/${SITE.email}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          _subject: `Nueva consulta web: ${form.nombre} (${form.localidad})`,
-          _template: 'table',
-          ...form,
-        }),
-      });
-      if (!res.ok) throw new Error('send');
-      setStatus('ok');
-      setForm(EMPTY);
-    } catch {
-      setStatus('error');
-    }
+    window.open(waLink(buildMessage()), '_blank', 'noopener,noreferrer');
+    setSent(true);
   };
-
-  const waFromForm = waLink(
-    `Hola Dunber, soy ${form.nombre || '...'}${form.negocio ? ` de ${form.negocio}` : ''}${form.localidad ? ` (${form.localidad})` : ''}. ${form.mensaje}`
-  );
 
   const field = (k, label, props = {}) => (
     <div className={`field ${errors[k] ? 'has-error' : ''}`}>
       <label htmlFor={`f-${k}`}>{label}</label>
-      {props.as === 'textarea' ? (
+      {props.as === 'select' ? (
+        <select id={`f-${k}`} className={form[k] ? '' : 'is-empty'} value={form[k]} onChange={set(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined}>
+          <option value="" disabled>
+            Elegí una opción
+          </option>
+          {props.options.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      ) : props.as === 'textarea' ? (
         <textarea id={`f-${k}`} value={form[k]} onChange={set(k)} rows={5} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined} placeholder={props.placeholder} />
       ) : (
         <input id={`f-${k}`} value={form[k]} onChange={set(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined} {...props} />
@@ -72,12 +82,13 @@ export default function Contacto() {
 
       <section className="section contact">
         <div className="wrap contact__grid">
-          <form className="contact__form reveal" onSubmit={submit} noValidate>
+          <form id="formulario" className="contact__form reveal" onSubmit={submit} noValidate>
             <h2>Dejanos tu consulta</h2>
             <div className="contact__row">
               {field('nombre', 'Nombre y apellido', { autoComplete: 'name', placeholder: 'Ej: María Pérez' })}
               {field('negocio', 'Nombre del negocio (opcional)', { autoComplete: 'organization', placeholder: 'Ej: Almacén Don José' })}
             </div>
+            {field('tipo', 'Tipo de cliente', { as: 'select', options: TIPOS })}
             <div className="contact__row">
               {field('localidad', 'Localidad', { autoComplete: 'address-level2', placeholder: 'Ej: Chamical' })}
               {field('telefono', 'Teléfono', { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: 'Ej: 380 4123456' })}
@@ -86,18 +97,19 @@ export default function Contacto() {
             {field('mensaje', 'Consulta', { as: 'textarea', placeholder: 'Contanos qué necesitás' })}
 
             <div className="contact__actions">
-              <button className="btn" type="submit" disabled={status === 'sending'}>
-                {status === 'sending' ? 'Enviando…' : 'Enviar consulta'} <IconArrow />
+              <button className="btn" type="submit">
+                Enviar <IconArrow />
               </button>
-              <a className="btn btn--wa" href={waFromForm} target="_blank" rel="noopener noreferrer">
-                <IconWhatsApp /> Enviar por WhatsApp
-              </a>
+              <p className="contact__hint">Se abre WhatsApp con tu consulta lista para mandar.</p>
             </div>
             <div aria-live="polite">
-              {status === 'ok' && <p className="contact__msg is-ok">¡Gracias! Recibimos tu consulta y te contactamos a la brevedad.</p>}
-              {status === 'error' && (
-                <p className="contact__msg is-error">
-                  No pudimos enviar el formulario. Probá de nuevo o escribinos directo por WhatsApp.
+              {sent && (
+                <p className="contact__msg is-ok">
+                  ¡Listo! Si WhatsApp no se abrió,{' '}
+                  <a href={waLink(buildMessage())} target="_blank" rel="noopener noreferrer">
+                    tocá acá para enviar la consulta
+                  </a>
+                  .
                 </p>
               )}
             </div>

@@ -1,7 +1,12 @@
+import HeroParticles from '../components/HeroParticles.jsx';
+
 export default function PageHero({ title, lead, children }) {
   return (
     <section className="page-hero on-red">
-      <div className="wrap">
+      <div className="page-hero__bg" aria-hidden="true">
+        <HeroParticles />
+      </div>
+      <div className="wrap page-hero__inner">
         <h1>{title}</h1>
         {lead && <p className="page-hero__lead">{lead}</p>}
         {children}

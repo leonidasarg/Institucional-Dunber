@@ -147,3 +147,14 @@
     margin-top: 24px;
   }
 }
+
+/* CTA "Quiero ser cliente": blanco sobre el rojo del hero y del menú móvil, rojo sobre fondo claro */
+.site-header:not(.is-solid) .site-nav__cta .btn,
+.site-header.is-open .site-nav__cta .btn {
+  --bg: var(--blanco);
+  --fg: var(--rojo);
+}
+.site-header:not(.is-solid) .site-nav__cta .btn:hover,
+.site-header.is-open .site-nav__cta .btn:hover {
+  background: var(--crema);
+}

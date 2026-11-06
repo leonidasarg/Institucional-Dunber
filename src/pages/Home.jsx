@@ -7,6 +7,7 @@ import StoreSplit from '../components/home/StoreSplit.jsx';
 import Reviews from '../components/home/Reviews.jsx';
 import Faq from '../components/home/Faq.jsx';
 import DepotMap from '../components/home/DepotMap.jsx';
+import FinalCta from '../components/home/FinalCta.jsx';
 import '../components/home/Home.css';
 
 export default function Home() {
@@ -21,6 +22,7 @@ export default function Home() {
       <Reviews />
       <Faq />
       <DepotMap />
+      <FinalCta />
     </div>
   );
 }
