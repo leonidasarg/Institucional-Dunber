@@ -8,7 +8,6 @@
   padding: 120px 0 120px;
   color: #fff;
   background:
-    radial-gradient(120% 90% at 80% 20%, #ff2a1f 0%, transparent 55%),
     radial-gradient(90% 80% at 10% 100%, var(--bordo) 0%, transparent 60%),
     var(--rojo);
   overflow: hidden;
@@ -43,13 +42,13 @@
   font-size: clamp(1.9rem, 4vw, 3.1rem);
   font-weight: 700;
   line-height: 0.98;
-  color: #ffe3df;
+  color: var(--crema);
   max-width: 20ch;
 }
 .hero__lead {
   margin-top: 24px;
   font-size: clamp(1.15rem, 1.7vw, 1.4rem);
-  font-weight: 500;
+  font-weight: 400;
   max-width: 34ch;
   color: #fff;
 }
@@ -121,7 +120,7 @@
 }
 .values__num {
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(3.4rem, 8vw, 6rem);
   line-height: 0.9;
   color: var(--rojo);
@@ -234,14 +233,14 @@
   background: var(--bg);
   color: var(--fg);
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(1.25rem, 1.9vw, 1.6rem);
   line-height: 0.95;
   text-transform: uppercase;
   text-align: center;
 }
 .brands__item:hover {
-  transform: translateY(-6px) rotate(-2deg) scale(1.04);
+  transform: translateY(-6px) scale(1.04);
   box-shadow: 0 0 0 1.5px #eee4d0, var(--shadow-2);
 }
 @keyframes marquee {
@@ -410,7 +409,7 @@
   border-radius: 50%;
   color: #fff;
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.4rem;
   flex: none;
 }
@@ -446,7 +445,7 @@
   color: var(--gris);
 }
 .review__text {
-  color: #2b2b2b;
+  color: var(--negro);
 }
 .reviews__dots {
   display: flex;
@@ -565,7 +564,7 @@
 }
 .faq__panel p {
   padding: 0 56px 28px 0;
-  color: #333;
+  color: var(--gris);
   max-width: 62ch;
 }
 
@@ -573,7 +572,7 @@
 .depots {
   position: relative;
   background:
-    radial-gradient(80% 70% at 75% 40%, #c20e05 0%, transparent 70%),
+    radial-gradient(80% 70% at 75% 40%, var(--rojo) 0%, transparent 70%),
     var(--bordo);
   color: #fff;
   overflow: hidden;
@@ -590,7 +589,7 @@
 .depots__lead {
   margin-top: 20px;
   font-size: 1.2rem;
-  color: #f6d5cf;
+  color: var(--crema);
   max-width: 40ch;
 }
 .depots__list {
@@ -619,18 +618,18 @@
   grid-row: span 2;
   width: 28px;
   height: 28px;
-  color: #ffb3a9;
+  color: var(--crema);
 }
 .depots__name {
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.8rem;
   text-transform: uppercase;
   line-height: 1;
 }
 .depots__zone {
   font-size: 0.95rem;
-  color: #fbe0dc;
+  color: var(--crema);
 }
 .depots__item:hover,
 .depots__item.is-active {
@@ -770,7 +769,7 @@
 }
 .map__card strong {
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.5rem;
   text-transform: uppercase;
   color: var(--rojo);

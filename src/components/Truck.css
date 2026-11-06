@@ -26,7 +26,7 @@
   background: #fff;
   color: var(--rojo);
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(1rem, 1.6vw, 1.3rem);
   text-transform: uppercase;
   letter-spacing: 0.03em;

@@ -48,7 +48,7 @@ export default function StoreSplit() {
     <section className="store" aria-labelledby="store-title">
       <div className="store__media">
         <svg viewBox="0 0 500 500" className="store__bottles" role="img" aria-label="Botellas de gaseosa">
-          <circle cx="250" cy="300" r="210" fill="#a50c06" />
+          <circle cx="250" cy="300" r="210" fill="#8e0a05" />
           {BOTTLES.map((b, i) => (
             <Bottle key={i} {...b} i={i} />
           ))}
