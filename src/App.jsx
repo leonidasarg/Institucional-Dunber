@@ -7,18 +7,37 @@ import Home from './pages/Home.jsx';
 import Nosotros from './pages/Nosotros.jsx';
 import CompraOnline from './pages/CompraOnline.jsx';
 import Contacto from './pages/Contacto.jsx';
+import NotFound from './pages/NotFound.jsx';
+import { pageFor, NOT_FOUND } from './seo.js';
 
-const TITLES = {
-  '/': 'Dunber S.A. | Distribuidora de bebidas de La Rioja · Distribuidor oficial Coca-Cola',
-  '/nosotros': 'Nosotros | Dunber S.A., distribuidora de bebidas de La Rioja',
-  '/compra-online': 'Compra online | Dunber S.A.',
-  '/contacto': 'Contacto | Dunber S.A.',
-};
+// Mantiene título, descripción, canonical y robots al navegar sin recargar la página.
+function setHead(page) {
+  const meta = page || NOT_FOUND;
+  document.title = meta.title;
+  const set = (selector, attr, value) => {
+    const el = document.head.querySelector(selector);
+    if (el) el.setAttribute(attr, value);
+  };
+  set('meta[name="description"]', 'content', meta.description);
+  const canonical = document.head.querySelector('link[rel="canonical"]');
+  if (canonical && page) canonical.href = new URL(page.path, canonical.href).href;
+  let robots = document.head.querySelector('meta[name="robots"]');
+  if (!page) {
+    if (!robots) {
+      robots = document.createElement('meta');
+      robots.name = 'robots';
+      document.head.appendChild(robots);
+    }
+    robots.content = 'noindex';
+  } else if (robots) {
+    robots.remove();
+  }
+}
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    document.title = TITLES[pathname] || TITLES['/'];
+    setHead(pageFor(pathname));
     if (hash) {
       const el = document.getElementById(hash.slice(1));
       if (el) {
@@ -43,11 +62,13 @@ export default function App() {
           <Route path="/nosotros" element={<Nosotros />} />
           <Route path="/compra-online" element={<CompraOnline />} />
           <Route path="/contacto" element={<Contacto />} />
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
-      <WhatsAppFloat />
+      <aside aria-label="Contacto rápido">
+        <WhatsAppFloat />
+      </aside>
     </>
   );
 }

@@ -36,7 +36,11 @@ export default function Particles({
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Con "reducir movimiento" activado se dibuja un único cuadro estático (sin rotación,
+    // titileo, estela ni seguimiento del mouse). Se respeta también si el usuario cambia
+    // la preferencia con la página abierta.
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduce = motionQuery.matches;
     const colors = particleColors.map(hexToRgb);
     const isSmall = window.innerWidth < 700;
     const count = isSmall ? Math.round(particleCount * 0.45) : particleCount;
@@ -100,9 +104,12 @@ export default function Particles({
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Cambiar el tamaño del canvas lo borra: sin animación hay que redibujar el cuadro fijo.
+      if (reduce) drawStill();
     };
 
     const onMove = (e) => {
+      if (reduce) return;
       const rect = canvas.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
       mouse.y = e.clientY - rect.top;
@@ -120,7 +127,7 @@ export default function Particles({
     const frame = (now) => {
       const dt = Math.min(64, now - last);
       last = now;
-      t += dt * 0.001 * speed;
+      if (!reduce) t += dt * 0.001 * speed;
 
       mouse.nx += (mouse.tnx - mouse.nx) * 0.05;
       mouse.ny += (mouse.tny - mouse.ny) * 0.05;
@@ -188,7 +195,7 @@ export default function Particles({
         // profundidad de campo: lejos = más tenue y difuso
         const nd = (z2 + particleSpread) / (particleSpread * 2); // 0 cerca, 1 lejos
         const dof = 1 - nd * depthOfField;
-        const tw = 1 - twinkle * (0.5 + 0.5 * Math.sin(t * 18 * p.tw + p.phase));
+        const tw = reduce ? 1 - twinkle * 0.5 : 1 - twinkle * (0.5 + 0.5 * Math.sin(t * 18 * p.tw + p.phase));
         p.sx = sx;
         p.sy = sy;
         p.sr = Math.max(0.6, (particleBaseSize / depth) * p.size * (1 + nd * depthOfField * 0.6));
@@ -237,6 +244,27 @@ export default function Particles({
       if (visible && !reduce) raf = requestAnimationFrame(frame);
     };
 
+    function drawStill() {
+      if (!w || !h) return;
+      mouse.inside = false;
+      particles.forEach((p) => {
+        p.ox = 0;
+        p.oy = 0;
+      });
+      frame(performance.now());
+    }
+
+    const onMotionChange = (e) => {
+      reduce = e.matches;
+      cancelAnimationFrame(raf);
+      if (reduce) {
+        drawStill();
+      } else if (visible) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
@@ -251,9 +279,11 @@ export default function Particles({
     io.observe(canvas);
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave);
+    motionQuery.addEventListener?.('change', onMotionChange);
     raf = requestAnimationFrame(frame);
 
     return () => {
+      motionQuery.removeEventListener?.('change', onMotionChange);
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();

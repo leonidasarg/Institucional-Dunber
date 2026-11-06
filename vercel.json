@@ -1,3 +1,8 @@
 {
-  "rewrites": [{ "source": "/((?!assets/|img/|.*\\..*).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/nosotros", "destination": "/nosotros/index.html" },
+    { "source": "/compra-online", "destination": "/compra-online/index.html" },
+    { "source": "/contacto", "destination": "/contacto/index.html" },
+    { "source": "/((?!assets/|img/|.*\\..*).*)", "destination": "/index.html" }
+  ]
 }
