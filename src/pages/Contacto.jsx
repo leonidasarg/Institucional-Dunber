@@ -15,6 +15,7 @@ export default function Contacto() {
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
+  const [phase, setPhase] = useState('idle'); // idle | loading | done
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -48,9 +49,20 @@ export default function Contacto() {
 
   const submit = (ev) => {
     ev.preventDefault();
-    if (!validate()) return;
-    window.open(waLink(buildMessage()), '_blank', 'noopener,noreferrer');
-    setSent(true);
+    if (phase !== 'idle' || !validate()) return;
+    const url = waLink(buildMessage());
+    setSent(false);
+    setPhase('loading');
+    // Círculo "pensando" → check → abre WhatsApp
+    setTimeout(() => setPhase('done'), 1300);
+    setTimeout(() => {
+      // Sin 'noopener' en los features: con él window.open devuelve null y no se puede detectar un bloqueo
+      const win = window.open(url, '_blank');
+      if (win) win.opener = null;
+      else window.location.href = url;
+      setSent(true);
+    }, 2000);
+    setTimeout(() => setPhase('idle'), 4200);
   };
 
   const field = (k, label, props = {}) => (
@@ -97,15 +109,26 @@ export default function Contacto() {
             {field('mensaje', 'Consulta', { as: 'textarea', placeholder: 'Contanos qué necesitás' })}
 
             <div className="contact__actions">
-              <button className="btn" type="submit">
-                Enviar <IconArrow />
+              <button
+                className={`btn send-btn is-${phase}`}
+                type="submit"
+                aria-busy={phase === 'loading'}
+                aria-label={phase === 'idle' ? undefined : phase === 'loading' ? 'Enviando' : 'Enviado'}
+              >
+                <span className="send-btn__label">
+                  Enviar <IconArrow />
+                </span>
+                <svg className="send-btn__icon" viewBox="0 0 52 52" aria-hidden="true">
+                  <circle className="send-btn__ring" cx="26" cy="26" r="21" />
+                  <path className="send-btn__check" d="M14 27 L22.5 35.5 L39 17" />
+                </svg>
               </button>
               <p className="contact__hint">Se abre WhatsApp con tu consulta lista para mandar.</p>
             </div>
             <div aria-live="polite">
               {sent && (
                 <p className="contact__msg is-ok">
-                  ¡Listo! Si WhatsApp no se abrió,{' '}
+                  ¡Listo! Terminá de enviar el mensaje en WhatsApp. Si no se abrió,{' '}
                   <a href={waLink(buildMessage())} target="_blank" rel="noopener noreferrer">
                     tocá acá para enviar la consulta
                   </a>

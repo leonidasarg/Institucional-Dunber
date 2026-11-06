@@ -1,16 +1,15 @@
 // Marcas que distribuimos. Los logos salen de la carpeta de marcas de Dunber (public/img/marcas).
-// Las marcas sin archivo todavía se muestran como placa tipográfica con su color.
 const BRANDS = [
   { name: 'Coca-Cola', logo: '/img/marcas/coca-cola.png' },
   { name: 'Fanta', logo: '/img/marcas/fanta.png' },
   { name: 'Sprite', logo: '/img/marcas/sprite.png' },
   { name: 'Cepita', logo: '/img/marcas/cepita.png' },
   { name: 'Powerade', logo: '/img/marcas/powerade.png' },
-  { name: 'Monster', bg: '#111111', fg: '#7ed321' },
-  { name: 'AdeS', bg: '#5b8c2a', fg: '#ffffff' },
-  { name: 'Aquarius', bg: '#ffffff', fg: '#0091c8' },
-  { name: 'Las 3 Niñas', bg: '#1f5fa8', fg: '#ffffff' },
-  { name: 'Estrella Galicia', bg: '#c8102e', fg: '#ffffff' },
+  { name: 'Monster', logo: '/img/marcas/monster.png' },
+  { name: 'AdeS', logo: '/img/marcas/ades.png' },
+  { name: 'Aquarius', logo: '/img/marcas/aquarius.png' },
+  { name: 'Las Tres Niñas', logo: '/img/marcas/las-3-ninas.png' },
+  { name: 'Estrella Galicia', logo: '/img/marcas/estrella-galicia.png' },
 ];
 
 function Row({ ariaHidden }) {
