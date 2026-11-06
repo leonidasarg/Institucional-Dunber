@@ -1,0 +1,56 @@
+.wa-float {
+  position: fixed;
+  right: clamp(16px, 3vw, 28px);
+  bottom: clamp(16px, 3vw, 28px);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 60px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: #1e8e4e;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15), 0 16px 32px -12px rgba(20, 90, 50, 0.6);
+  transition: gap 0.45s var(--ease-out), padding 0.45s var(--ease-out), transform 0.3s var(--ease-out);
+}
+.wa-float svg {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.wa-float__label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: max-width 0.45s var(--ease-out);
+}
+.wa-float:hover,
+.wa-float:focus-visible {
+  gap: 10px;
+  padding-right: 22px;
+  transform: translateY(-2px);
+}
+.wa-float:hover .wa-float__label,
+.wa-float:focus-visible .wa-float__label {
+  max-width: 140px;
+}
+.wa-float::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid #1e8e4e;
+  animation: wa-ping 2.8s var(--ease-out) infinite;
+  pointer-events: none;
+}
+@keyframes wa-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(1.35); opacity: 0; }
+}

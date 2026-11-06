@@ -1,0 +1,161 @@
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 200;
+  background: var(--negro);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  transition: background-color 0.35s, box-shadow 0.35s, color 0.35s;
+}
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 84px;
+  gap: 24px;
+}
+.site-header.is-solid {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: saturate(1.4) blur(10px);
+  box-shadow: 0 1px 0 var(--linea), 0 10px 30px -20px rgba(94, 7, 3, 0.35);
+  color: var(--negro);
+}
+.site-header.is-over-hero {
+  color: #fff;
+}
+.site-header__logo img {
+  /* Manual 02: mín. 120px de ancho en pantalla y margen libre X (≈22% de la altura del logo) */
+  width: 128px;
+  height: auto;
+}
+
+.site-nav ul {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 36px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-nav a:not(.btn) {
+  position: relative;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 6px 0;
+}
+.site-nav a:not(.btn)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out);
+}
+.site-header.is-solid .site-nav a:not(.btn)::after {
+  background: var(--rojo);
+}
+.site-nav a:not(.btn):hover::after,
+.site-nav a.active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.site-nav .btn {
+  padding: 0.6em 1.2em;
+  font-size: 1.05rem;
+}
+.site-header__toggle {
+  display: none;
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 8px;
+  margin-right: -8px;
+  cursor: pointer;
+}
+.site-header__toggle svg {
+  width: 30px;
+  height: 30px;
+}
+
+@media (max-width: 860px) {
+  .site-header__inner {
+    height: 80px;
+  }
+  .site-header__logo img {
+    width: 120px;
+  }
+  .site-header__toggle {
+    display: block;
+    position: relative;
+    z-index: 2;
+  }
+  .site-header__logo {
+    position: relative;
+    z-index: 2;
+  }
+  .site-nav {
+    position: fixed;
+    inset: 0;
+    background: var(--rojo);
+    color: #fff;
+    padding: 110px var(--gutter) 40px;
+    clip-path: circle(0 at calc(100% - 36px) 40px);
+    transition: clip-path 0.6s var(--ease-out);
+    visibility: hidden;
+  }
+  .site-header.is-open {
+    color: #fff;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .site-header.is-open .site-nav {
+    clip-path: circle(150% at calc(100% - 36px) 40px);
+    visibility: visible;
+  }
+  .site-nav ul {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .site-nav a:not(.btn) {
+    font-size: 2.6rem;
+  }
+  .site-header.is-solid.is-open .site-nav a:not(.btn)::after {
+    background: #fff;
+  }
+  .site-nav__cta {
+    margin-top: 24px;
+  }
+}
+
+/* CTA "Quiero ser cliente": blanco sobre el rojo del hero y del menú móvil, rojo sobre fondo claro */
+.site-header:not(.is-solid) .site-nav__cta .btn,
+.site-header.is-open .site-nav__cta .btn {
+  --bg: var(--blanco);
+  --fg: var(--rojo);
+}
+.site-header:not(.is-solid) .site-nav__cta .btn:hover,
+.site-header.is-open .site-nav__cta .btn:hover {
+  background: var(--crema);
+}
