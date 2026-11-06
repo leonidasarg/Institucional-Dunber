@@ -181,10 +181,13 @@
 .contact__row {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start;
   gap: 20px;
 }
+/* align-content: start evita que un mensaje de error estire el campo y separe label e input */
 .field {
   display: grid;
+  align-content: start;
   gap: 6px;
 }
 .field label {

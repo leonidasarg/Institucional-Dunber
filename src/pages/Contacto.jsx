@@ -24,7 +24,7 @@ export default function Contacto() {
     if (!form.nombre.trim()) e.nombre = 'Escribí tu nombre.';
     if (!form.tipo) e.tipo = 'Elegí qué tipo de negocio tenés.';
     if (!form.localidad.trim()) e.localidad = 'Contanos en qué localidad está tu negocio.';
-    if (!/^[\d\s()+-]{8,}$/.test(form.telefono.trim())) e.telefono = 'Ingresá un teléfono con código de área, por ejemplo 380 4123456.';
+    if (!/^[\d\s()+-]{8,}$/.test(form.telefono.trim())) e.telefono = 'Ingresá el teléfono con código de área.';
     if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'Revisá el email: parece incompleto.';
     if (!form.mensaje.trim()) e.mensaje = 'Escribí tu consulta.';
     setErrors(e);
