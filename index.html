@@ -10,14 +10,8 @@
     <!-- End Google Tag Manager -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dunber S.A. | Distribuidora de bebidas de La Rioja · Distribuidor oficial Coca-Cola</title>
-    <meta name="description" content="Dunber S.A. es distribuidora de bebidas de La Rioja y distribuidor oficial de Coca-Cola en el interior provincial. Depósitos en Chepes, Chamical, Villa Unión y Milagro. Distribución propia hasta la puerta de tu negocio." />
+    <!--seo:start--><!--seo:end-->
     <meta name="theme-color" content="#E30D04" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_AR" />
-    <meta property="og:title" content="Dunber S.A. | Distribuidora de bebidas de La Rioja" />
-    <meta property="og:description" content="Distribuidor oficial de Coca-Cola en todo el interior de La Rioja. Más de 1200 clientes y más de 300 productos." />
-    <meta property="og:image" content="/img/logo-dunber-rojo.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -28,15 +22,26 @@
       {
         "@context": "https://schema.org",
         "@type": "Organization",
+        "@id": "%SITE_URL%/#organizacion",
         "name": "Dunber S.A.",
+        "url": "%SITE_URL%/",
+        "logo": "%SITE_URL%/img/logo-dunber-rojo.png",
+        "image": "%SITE_URL%/img/og-dunber.png",
         "description": "Distribuidora de bebidas de La Rioja, distribuidor oficial de Coca-Cola en el interior provincial.",
-        "logo": "/img/logo-dunber-rojo.png",
-        "areaServed": "La Rioja, Argentina",
+        "email": "hola@dunber.com.ar",
+        "areaServed": { "@type": "State", "name": "La Rioja, Argentina" },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer service",
+          "telephone": "+5493826401559",
+          "areaServed": "AR",
+          "availableLanguage": "es"
+        },
         "location": [
-          { "@type": "Place", "name": "Depósito Chepes", "address": "Chepes, La Rioja, Argentina" },
-          { "@type": "Place", "name": "Depósito Chamical", "address": "Chamical, La Rioja, Argentina" },
-          { "@type": "Place", "name": "Depósito Villa Unión", "address": "Villa Unión, La Rioja, Argentina" },
-          { "@type": "Place", "name": "Depósito Milagro", "address": "Milagro, La Rioja, Argentina" }
+          { "@type": "Place", "name": "Depósito Chepes", "address": { "@type": "PostalAddress", "addressLocality": "Chepes", "addressRegion": "La Rioja", "addressCountry": "AR" } },
+          { "@type": "Place", "name": "Depósito Chamical", "address": { "@type": "PostalAddress", "addressLocality": "Chamical", "addressRegion": "La Rioja", "addressCountry": "AR" } },
+          { "@type": "Place", "name": "Depósito Villa Unión", "address": { "@type": "PostalAddress", "addressLocality": "Villa Unión", "addressRegion": "La Rioja", "addressCountry": "AR" } },
+          { "@type": "Place", "name": "Depósito Milagro", "address": { "@type": "PostalAddress", "addressLocality": "Milagro", "addressRegion": "La Rioja", "addressCountry": "AR" } }
         ]
       }
     </script>

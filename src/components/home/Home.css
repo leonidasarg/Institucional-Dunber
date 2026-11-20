@@ -450,22 +450,35 @@
 .reviews__dots {
   display: flex;
   justify-content: center;
-  gap: 8px;
   margin-top: 36px;
 }
+/* Área táctil de 24px (WCAG 2.5.8) con el punto visible dibujado en ::before */
 .reviews__dots button {
+  position: relative;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.reviews__dots button::before {
+  content: '';
+  display: block;
   width: 10px;
   height: 10px;
-  padding: 0;
   border-radius: 999px;
-  border: 0;
-  background: #e2d7c1;
-  cursor: pointer;
+  background: #948866;
   transition: width 0.5s var(--ease-out), background-color 0.3s;
 }
-.reviews__dots button.is-active {
+.reviews__dots button.is-active::before {
   width: 34px;
   background: var(--rojo);
+}
+.reviews__dots button:focus-visible {
+  outline: 2px solid var(--rojo);
+  outline-offset: 2px;
+  border-radius: 999px;
 }
 
 /* ---------- FAQ ---------- */
@@ -898,4 +911,15 @@
   margin-top: 38px;
   display: flex;
   justify-content: center;
+}
+
+/* En pantallas angostas el brillo del fondo quedaba detrás del texto del hero y bajaba el
+   contraste del blanco por debajo de 4.5:1. Se corre hacia la esquina. */
+@media (max-width: 700px) {
+  .hero {
+    background:
+      radial-gradient(90% 38% at 100% 0%, #ff2a1f 0%, transparent 70%),
+      radial-gradient(90% 80% at 10% 100%, var(--bordo) 0%, transparent 60%),
+      var(--rojo);
+  }
 }

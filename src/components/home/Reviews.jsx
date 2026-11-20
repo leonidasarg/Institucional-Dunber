@@ -53,7 +53,7 @@ function Card({ r, i }) {
         </div>
       </header>
       <div className="review__meta">
-        <span className="review__stars" aria-label={`${r.stars} de 5 estrellas`}>
+        <span className="review__stars" role="img" aria-label={`${r.stars} de 5 estrellas`}>
           {[1, 2, 3, 4, 5].map((n) => (
             <IconStar key={n} filled={n <= r.stars} />
           ))}
