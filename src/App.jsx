@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import WhatsAppFloat from './components/WhatsAppFloat.jsx';
@@ -48,6 +49,7 @@ export default function App() {
       </main>
       <Footer />
       <WhatsAppFloat />
+      <Analytics />
     </>
   );
 }
