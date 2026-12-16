@@ -959,8 +959,13 @@
 .cta .lead {
   margin: 22px auto 0;
 }
-.cta__actions {
-  margin-top: 38px;
-  display: flex;
-  justify-content: center;
+/* Formulario corto: tarjeta blanca centrada, con el contenido alineado a la izquierda */
+.cta__form {
+  max-width: 760px;
+  margin: 44px auto 0;
+  padding: clamp(24px, 4vw, 44px);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--shadow-1);
+  text-align: left;
 }
