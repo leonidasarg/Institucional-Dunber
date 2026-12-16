@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom';
-import { IconArrow } from '../Icons.jsx';
+import ContactForm from '../ContactForm.jsx';
 
 export default function FinalCta() {
   return (
@@ -9,11 +8,7 @@ export default function FinalCta() {
           ¿Listo para hacer <em>crecer</em> tu negocio?
         </h2>
         <p className="lead">Dejanos tus datos y un vendedor de tu zona te contacta para darte de alta.</p>
-        <div className="cta__actions">
-          <Link viewTransition to="/contacto#formulario" className="btn">
-            Quiero ser cliente <IconArrow />
-          </Link>
-        </div>
+        <ContactForm variant="short" id="formulario-inicio" title="" className="cta__form" />
       </div>
     </section>
   );

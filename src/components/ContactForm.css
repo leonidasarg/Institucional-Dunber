@@ -1,0 +1,208 @@
+/* Formulario de contacto: se usa en /contacto (completo) y en el inicio (versión corta) */
+.contact__form {
+  display: grid;
+  gap: 20px;
+}
+.contact__form h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--bordo);
+  margin-bottom: 8px;
+}
+.contact__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 20px;
+}
+/* align-content: start evita que un mensaje de error estire el campo y separe label e input */
+.field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.field label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.field input,
+.field select,
+.field textarea {
+  font: inherit;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1.5px solid #d8ccb4;
+  background: #fffdf8;
+  color: var(--negro);
+  caret-color: var(--rojo);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--gris);
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--rojo);
+  box-shadow: 0 0 0 4px rgba(227, 13, 4, 0.15);
+}
+.field.has-error input,
+.field.has-error select,
+.field.has-error textarea {
+  border-color: var(--rojo);
+}
+.field__error {
+  color: var(--bordo);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.field select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23e30d04' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+.field select.is-empty {
+  color: var(--gris);
+}
+.field select option {
+  color: var(--negro);
+}
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+.contact__hint {
+  color: var(--gris);
+  font-size: 0.95rem;
+}
+.contact__form {
+  scroll-margin-top: 110px;
+}
+.contact__msg {
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.contact__msg.is-ok {
+  background: #e6f4ea;
+  color: #14532d;
+}
+.contact__msg.is-error {
+  background: #fde8e6;
+  color: #8e0a05;
+}
+@media (max-width: 560px) {
+  .contact__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Botón Enviar: se convierte en un círculo que "piensa" y termina en un check */
+.send-btn {
+  position: relative;
+  justify-content: center;
+  width: 172px;
+  height: 58px;
+  padding: 0;
+  overflow: hidden;
+  transition:
+    width 0.55s var(--ease-out),
+    border-radius 0.55s var(--ease-out),
+    background-color 0.35s,
+    transform 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out);
+}
+.send-btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  transition: opacity 0.2s, transform 0.3s var(--ease-out);
+}
+.send-btn__icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 46px;
+  height: 46px;
+  opacity: 0;
+  transition: opacity 0.25s 0.2s;
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.send-btn__ring {
+  stroke-width: 4;
+  stroke-dasharray: 62 132;
+  transform-origin: 26px 26px;
+  transition: stroke-dasharray 0.45s var(--ease-out), opacity 0.3s;
+}
+.send-btn__check {
+  stroke-width: 5;
+  stroke-dasharray: 42;
+  stroke-dashoffset: 42;
+}
+.send-btn.is-loading,
+.send-btn.is-done {
+  width: 58px;
+  border-radius: 50%;
+  transform: none;
+  cursor: default;
+}
+.send-btn.is-loading .send-btn__label,
+.send-btn.is-done .send-btn__label {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.send-btn.is-loading .send-btn__icon,
+.send-btn.is-done .send-btn__icon {
+  opacity: 1;
+}
+.send-btn.is-loading .send-btn__ring {
+  animation: send-spin 0.8s linear infinite;
+  /* El giro indica que se está procesando: con movimiento reducido, más lento en vez de quitarlo */
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 2.4s;
+  }
+}
+.send-btn.is-done {
+  background: #1e8e4e;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: send-pop 0.5s var(--ease-out);
+  }
+}
+.send-btn.is-done .send-btn__ring {
+  opacity: 0;
+}
+.send-btn.is-done .send-btn__check {
+  animation: send-check 0.45s 0.1s var(--ease-out) forwards;
+}
+.send-btn.is-loading:hover,
+.send-btn.is-done:hover {
+  transform: none;
+}
+.send-btn.is-done:hover {
+  background: #1e8e4e;
+}
+@keyframes send-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes send-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes send-pop {
+  50% {
+    transform: scale(1.12);
+  }
+}
