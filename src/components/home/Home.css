@@ -295,41 +295,25 @@
   min-height: 560px;
 }
 .store__media {
+  position: relative;
   background: var(--bordo);
-  display: grid;
-  place-items: end center;
-  padding: 48px 32px 0;
   overflow: hidden;
 }
-.store__bottles {
-  width: min(100%, 520px);
-  height: auto;
-}
-.store__bottles .bottle {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-  transition: transform 0.6s var(--ease-out);
+/* Foto a sangre: llena toda la columna; el encuadre prioriza la botella con la etiqueta */
+.store__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .store__bottles .bottle {
-    animation: bottle-rise 1.2s var(--ease-out) both;
-    animation-delay: calc(var(--i) * 0.09s);
+  .store__photo {
+    transition: scale 1.2s var(--ease-out);
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .store__media:hover .bottle:nth-child(n) {
-    transform: none;
-  }
-}
-.store__media:hover .bottle:nth-child(odd) {
-  transform: translateY(-14px) rotate(-3deg);
-}
-.store__media:hover .bottle:nth-child(even) {
-  transform: translateY(-8px) rotate(3deg);
-}
-@keyframes bottle-rise {
-  from {
-    transform: translateY(70%);
+  .store__media:hover .store__photo {
+    scale: 1.04;
   }
 }
 .store__copy {
