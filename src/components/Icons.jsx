@@ -69,3 +69,9 @@ export const IconCart = (p) => (
 export const IconClock = (p) => (
   <svg {...base} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
 );
+export const IconPause = (p) => (
+  <svg {...base} {...p}><path d="M9 6v12M15 6v12" /></svg>
+);
+export const IconPlay = (p) => (
+  <svg {...base} {...p}><path d="M8 5.5v13l10-6.5z" /></svg>
+);

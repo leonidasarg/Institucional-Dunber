@@ -9,6 +9,28 @@ const EMPTY = { nombre: '', negocio: '', tipo: '', localidad: '', telefono: '', 
 
 const TIPOS = ['Kiosco', 'Supermercado', 'Almacén', 'Restaurant', 'Otro'];
 
+const FIELD_ORDER = ['nombre', 'negocio', 'tipo', 'localidad', 'telefono', 'email', 'mensaje'];
+
+function checkField(k, raw) {
+  const v = raw.trim();
+  switch (k) {
+    case 'nombre':
+      return v ? '' : 'Escribí tu nombre.';
+    case 'tipo':
+      return raw ? '' : 'Elegí qué tipo de negocio tenés.';
+    case 'localidad':
+      return v ? '' : 'Contanos en qué localidad está tu negocio.';
+    case 'telefono':
+      return /^[\d\s()+-]{8,}$/.test(v) ? '' : 'Ingresá el teléfono con código de área.';
+    case 'email':
+      return !v || /^\S+@\S+\.\S+$/.test(v) ? '' : 'Revisá el email: parece incompleto.';
+    case 'mensaje':
+      return v ? '' : 'Escribí tu consulta.';
+    default:
+      return '';
+  }
+}
+
 export default function Contacto() {
   const ref = useRef(null);
   useReveal(ref);
@@ -17,18 +39,42 @@ export default function Contacto() {
   const [sent, setSent] = useState(false);
   const [phase, setPhase] = useState('idle'); // idle | loading | done
 
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  // Los errores aparecen recién cuando la persona terminó con un campo (al salir de él),
+  // no mientras escribe. Una vez marcado, el error se actualiza en vivo hasta corregirse.
+  const touched = useRef(new Set());
+  const setFieldError = (k, msg) =>
+    setErrors((prev) => {
+      if ((prev[k] || '') === (msg || '')) return prev;
+      const next = { ...prev };
+      if (msg) next[k] = msg;
+      else delete next[k];
+      return next;
+    });
+
+  const set = (k) => (e) => {
+    const value = e.target.value;
+    setForm((f) => ({ ...f, [k]: value }));
+    // El select no tiene "escribir": elegir una opción ya es terminar la interacción
+    if (k === 'tipo') touched.current.add(k);
+    if (touched.current.has(k)) setFieldError(k, checkField(k, value));
+  };
+  const blur = (k) => () => {
+    touched.current.add(k);
+    setFieldError(k, checkField(k, form[k]));
+  };
 
   const validate = () => {
     const e = {};
-    if (!form.nombre.trim()) e.nombre = 'Escribí tu nombre.';
-    if (!form.tipo) e.tipo = 'Elegí qué tipo de negocio tenés.';
-    if (!form.localidad.trim()) e.localidad = 'Contanos en qué localidad está tu negocio.';
-    if (!/^[\d\s()+-]{8,}$/.test(form.telefono.trim())) e.telefono = 'Ingresá el teléfono con código de área.';
-    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'Revisá el email: parece incompleto.';
-    if (!form.mensaje.trim()) e.mensaje = 'Escribí tu consulta.';
+    for (const k of FIELD_ORDER) {
+      touched.current.add(k);
+      const msg = checkField(k, form[k]);
+      if (msg) e[k] = msg;
+    }
     setErrors(e);
-    return Object.keys(e).length === 0;
+    // Lleva el foco al primer campo con error para que se pueda corregir enseguida
+    const first = FIELD_ORDER.find((k) => e[k]);
+    if (first) document.getElementById(`f-${first}`)?.focus();
+    return !first;
   };
 
   // Por ahora la consulta se envía por WhatsApp con los datos ya cargados.
@@ -69,7 +115,7 @@ export default function Contacto() {
     <div className={`field ${errors[k] ? 'has-error' : ''}`}>
       <label htmlFor={`f-${k}`}>{label}</label>
       {props.as === 'select' ? (
-        <select id={`f-${k}`} className={form[k] ? '' : 'is-empty'} value={form[k]} onChange={set(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined}>
+        <select id={`f-${k}`} className={form[k] ? '' : 'is-empty'} value={form[k]} onChange={set(k)} onBlur={blur(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined}>
           <option value="" disabled>
             Elegí una opción
           </option>
@@ -80,9 +126,9 @@ export default function Contacto() {
           ))}
         </select>
       ) : props.as === 'textarea' ? (
-        <textarea id={`f-${k}`} value={form[k]} onChange={set(k)} rows={5} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined} placeholder={props.placeholder} />
+        <textarea id={`f-${k}`} value={form[k]} onChange={set(k)} onBlur={blur(k)} rows={5} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined} placeholder={props.placeholder} />
       ) : (
-        <input id={`f-${k}`} value={form[k]} onChange={set(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined} {...props} />
+        <input id={`f-${k}`} value={form[k]} onChange={set(k)} onBlur={blur(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined} {...props} />
       )}
       {errors[k] && <p className="field__error" id={`e-${k}`}>{errors[k]}</p>}
     </div>

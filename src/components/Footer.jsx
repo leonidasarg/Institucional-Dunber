@@ -7,16 +7,16 @@ export default function Footer() {
     <footer className="site-footer on-red">
       <div className="wrap site-footer__grid">
         <div className="site-footer__brand">
-          <img src="/img/logo-dunber-crema.png" alt="Dunber" width="200" height="92" loading="lazy" />
+          <img src="/img/logo-dunber-crema.webp" alt="Dunber" width="200" height="92" loading="lazy" />
           <p>Distribuidora de bebidas de La Rioja. Distribuidores oficiales de Coca-Cola en todo el interior provincial.</p>
         </div>
         <nav aria-label="Pie de página">
           <h2 className="site-footer__title">Sitio</h2>
           <ul>
-            <li><Link to="/">Inicio</Link></li>
-            <li><Link to="/nosotros">Nosotros</Link></li>
-            <li><Link to="/compra-online">Compra online</Link></li>
-            <li><Link to="/contacto">Contacto</Link></li>
+            <li><Link viewTransition to="/">Inicio</Link></li>
+            <li><Link viewTransition to="/nosotros">Nosotros</Link></li>
+            <li><Link viewTransition to="/compra-online">Compra online</Link></li>
+            <li><Link viewTransition to="/contacto">Contacto</Link></li>
           </ul>
         </nav>
         <div>

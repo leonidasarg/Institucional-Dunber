@@ -62,7 +62,7 @@ export default function Nosotros() {
               </li>
             ))}
           </ul>
-          <Link to="/#depositos" className="btn reveal">
+          <Link viewTransition to="/#depositos" className="btn reveal">
             Ver el mapa de cobertura <IconArrow />
           </Link>
         </div>
