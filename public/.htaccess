@@ -1,0 +1,62 @@
+# Configuración para el hosting de DonWeb (Apache).
+# Vite copia este archivo a dist/ y la GitHub Action lo sube a public_html/.
+
+Options -Indexes
+DirectoryIndex index.html
+
+# --- HTTPS -----------------------------------------------------------------
+# Activar SOLO cuando el dominio ya apunte a DonWeb y el certificado SSL esté emitido
+# (si no, el navegador muestra un error de certificado). Para activarlo, quitar los #.
+# RewriteEngine On
+# RewriteCond %{HTTPS} !=on
+# RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# --- Rutas de la web (reemplaza a vercel.json) -----------------------------
+# /nosotros, /contacto, etc. no son archivos: se sirven con index.html y React
+# muestra la página que corresponde. Los archivos que sí existen se sirven tal cual.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  # Un archivo que falta (imagen, script) da 404 en vez de devolver la página
+  RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]{2,5}$
+  RewriteRule . /index.html [L]
+</IfModule>
+
+# --- Tipos de archivo ------------------------------------------------------
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+  AddType application/javascript .js
+</IfModule>
+
+# --- Compresión ------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml text/plain
+</IfModule>
+
+# --- Caché -----------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Los archivos de /assets llevan un hash en el nombre: se pueden guardar un año
+  <If "%{REQUEST_URI} =~ m#^/assets/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <If "%{REQUEST_URI} =~ m#^/fonts/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  # Imágenes: un mes (si se reemplaza una con el mismo nombre, tarda hasta un mes en verse)
+  <If "%{REQUEST_URI} =~ m#^/img/#">
+    Header set Cache-Control "public, max-age=2592000"
+  </If>
+  # La página siempre se revisa, así cada publicación se ve enseguida
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>

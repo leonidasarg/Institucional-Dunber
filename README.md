@@ -17,7 +17,28 @@ npm run dev      # http://localhost:5173
 npm run build    # genera dist/
 ```
 
-En Vercel: framework **Vite**, build `npm run build`, salida `dist`. `vercel.json` ya resuelve las rutas del SPA.
+## Publicación en DonWeb
+
+La web se publica sola en el hosting de DonWeb cada vez que se actualiza `main`: la GitHub Action
+`.github/workflows/deploy-donweb.yml` compila el sitio y sube `dist/` a `public_html/` por FTP (con TLS).
+`public/.htaccess` resuelve las rutas del SPA (`/contacto`, `/nosotros`…), la caché y la compresión.
+
+### Migración desde Vercel (una sola vez)
+
+1. **Crear la cuenta FTP** en el panel de DonWeb (cPanel → Cuentas FTP) y anotar servidor, usuario y contraseña.
+2. **Cargar los secretos en GitHub**: Settings → Secrets and variables → Actions → *New repository secret*:
+   `DONWEB_FTP_SERVER`, `DONWEB_FTP_USERNAME`, `DONWEB_FTP_PASSWORD`.
+3. **Primera publicación**: pestaña *Actions* → *Publicar en DonWeb* → *Run workflow*.
+   Revisar el sitio con la URL temporal o el dominio de prueba que da DonWeb.
+4. **Apuntar el dominio a DonWeb**: en el registro del dominio (NIC Argentina para `.com.ar`) cambiar los
+   DNS a los de DonWeb, o en la zona DNS actual cambiar los registros `A`/`CNAME` a la IP del hosting.
+   El cambio puede tardar hasta 24-48 h.
+5. **Activar el SSL** en cPanel (AutoSSL / Let's Encrypt) cuando el dominio ya apunte a DonWeb, y después
+   descomentar el bloque *HTTPS* de `public/.htaccess` para redirigir todo a `https://`.
+6. **Dar de baja Vercel**: con la web andando en DonWeb, quitar el dominio del proyecto en Vercel, desconectar
+   el repositorio (o borrar el proyecto) y eliminar `vercel.json`.
+
+Si la subida falla con un error de TLS, cambiar `protocol: ftps` por `protocol: ftp` en el workflow.
 
 ## Pendientes de completar (src/config.js)
 
