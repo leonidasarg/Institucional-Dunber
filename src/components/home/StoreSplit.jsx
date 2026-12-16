@@ -59,7 +59,7 @@ export default function StoreSplit() {
         <p className="lead">
           Armá tu pedido cuando quieras, desde el celular o la computadora, con precios actualizados y todas las promos del momento. Nosotros lo llevamos a tu negocio.
         </p>
-        <Link to="/compra-online" className="btn">
+        <Link viewTransition to="/compra-online" className="btn">
           <IconCart /> Ir a la tienda online <IconArrow />
         </Link>
       </div>

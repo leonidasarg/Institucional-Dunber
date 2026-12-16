@@ -12,11 +12,47 @@
   top: 16px;
 }
 
+/* --solid va de 0 (transparente sobre el hero rojo) a 1 (fondo blanco).
+   Registrada como número para que se pueda animar; todos los colores del header salen de ella. */
+@property --solid {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
 .site-header {
+  --solid: 1;
+  --pct: calc(var(--solid) * 100%);
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 100;
-  transition: background-color 0.35s, box-shadow 0.35s, color 0.35s;
+  background: color-mix(in srgb, #fff calc(var(--solid) * 96%), transparent);
+  color: color-mix(in srgb, var(--negro) var(--pct), #fff);
+  box-shadow:
+    0 1px 0 rgba(17, 17, 17, calc(0.12 * var(--solid))),
+    0 10px 30px -20px rgba(94, 7, 3, calc(0.35 * var(--solid)));
+  backdrop-filter: saturate(calc(1 + 0.4 * var(--solid))) blur(calc(10px * var(--solid)));
+  transition: --solid 0.35s;
+}
+/* Respaldo con JS (navegadores sin animaciones ligadas al scroll) */
+.site-header.is-over-hero {
+  --solid: 0;
+}
+/* Inicio: el header se vuelve sólido en los primeros 60px de scroll, solo con CSS */
+@keyframes header-solid {
+  from {
+    --solid: 0;
+  }
+  to {
+    --solid: 1;
+  }
+}
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  .site-header.is-home {
+    animation: header-solid linear both;
+    animation-timeline: scroll(block root);
+    animation-range: 0px 60px;
+  }
 }
 .site-header__inner {
   display: flex;
@@ -25,19 +61,20 @@
   height: 84px;
   gap: 24px;
 }
-.site-header.is-solid {
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: saturate(1.4) blur(10px);
-  box-shadow: 0 1px 0 var(--linea), 0 10px 30px -20px rgba(94, 7, 3, 0.35);
-  color: var(--negro);
-}
-.site-header.is-over-hero {
-  color: #fff;
+.site-header__logo {
+  display: grid;
 }
 .site-header__logo img {
   /* Manual 02: mín. 120px de ancho en pantalla y margen libre X (≈22% de la altura del logo) */
+  grid-area: 1 / 1;
   width: 128px;
   height: auto;
+}
+.site-header__logo-light {
+  opacity: calc(1 - var(--solid));
+}
+.site-header__logo-dark {
+  opacity: var(--solid);
 }
 
 .site-nav ul {
@@ -66,13 +103,10 @@
   bottom: 0;
   height: 2.5px;
   border-radius: 2px;
-  background: currentColor;
+  background: color-mix(in srgb, var(--rojo) var(--pct), currentColor);
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.45s var(--ease-out);
-}
-.site-header.is-solid .site-nav a:not(.btn)::after {
-  background: var(--rojo);
 }
 .site-nav a:not(.btn):hover::after,
 .site-nav a.active::after {
@@ -119,19 +153,23 @@
     background: var(--rojo);
     color: #fff;
     padding: 110px var(--gutter) 40px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     clip-path: circle(0 at calc(100% - 36px) 40px);
-    transition: clip-path 0.6s var(--ease-out);
+    transition: clip-path 0.6s var(--ease-out), visibility 0s 0.6s;
     visibility: hidden;
   }
   .site-header.is-open {
-    color: #fff;
-    background: transparent;
-    box-shadow: none;
+    --solid: 0;
+    animation: none;
+    transition: none;
+    /* backdrop-filter crea un bloque contenedor y rompería el menú a pantalla completa */
     backdrop-filter: none;
   }
   .site-header.is-open .site-nav {
     clip-path: circle(150% at calc(100% - 36px) 40px);
     visibility: visible;
+    transition: clip-path 0.6s var(--ease-out);
   }
   .site-nav ul {
     flex-direction: column;
@@ -141,21 +179,31 @@
   .site-nav a:not(.btn) {
     font-size: 2.6rem;
   }
-  .site-header.is-solid.is-open .site-nav a:not(.btn)::after {
-    background: #fff;
-  }
   .site-nav__cta {
     margin-top: 24px;
   }
 }
 
 /* CTA "Quiero ser cliente": blanco sobre el rojo del hero y del menú móvil, rojo sobre fondo claro */
-.site-header:not(.is-solid) .site-nav__cta .btn,
-.site-header.is-open .site-nav__cta .btn {
-  --bg: var(--blanco);
-  --fg: var(--rojo);
+.site-nav__cta .btn {
+  --bg: color-mix(in srgb, var(--rojo) var(--pct), var(--blanco));
+  --fg: color-mix(in srgb, var(--blanco) var(--pct), var(--rojo));
 }
-.site-header:not(.is-solid) .site-nav__cta .btn:hover,
-.site-header.is-open .site-nav__cta .btn:hover {
-  background: var(--crema);
+.site-nav__cta .btn:hover {
+  background: color-mix(in srgb, var(--rojo-hover) var(--pct), var(--crema));
+}
+
+/* Con el menú móvil abierto, la página de fondo no se desplaza */
+html:has(.site-header.is-open) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav,
+  .site-header.is-open .site-nav {
+    transition: none;
+  }
+  .site-nav a:not(.btn)::after {
+    transition: none;
+  }
 }

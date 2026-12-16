@@ -26,20 +26,28 @@
 .page-hero h1 {
   font-size: clamp(3.4rem, 9vw, 6rem);
   line-height: 0.88;
-  animation: hero-in 1s var(--ease-out) both;
 }
 .page-hero__lead {
   margin-top: 20px;
   max-width: 48ch;
   font-size: clamp(1.15rem, 1.7vw, 1.35rem);
-  animation: hero-in 1s 0.15s var(--ease-out) both;
 }
 .page-hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 32px;
-  animation: hero-in 1s 0.3s var(--ease-out) both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-hero h1 {
+    animation: hero-in 1s var(--ease-out) both;
+  }
+  .page-hero__lead {
+    animation: hero-in 1s 0.15s var(--ease-out) both;
+  }
+  .page-hero__actions {
+    animation: hero-in 1s 0.3s var(--ease-out) both;
+  }
 }
 .page-hero__actions span.btn {
   cursor: default;
@@ -415,10 +423,16 @@
 }
 .send-btn.is-loading .send-btn__ring {
   animation: send-spin 0.8s linear infinite;
+  /* El giro indica que se está procesando: con movimiento reducido, más lento en vez de quitarlo */
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 2.4s;
+  }
 }
 .send-btn.is-done {
   background: #1e8e4e;
-  animation: send-pop 0.5s var(--ease-out);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: send-pop 0.5s var(--ease-out);
+  }
 }
 .send-btn.is-done .send-btn__ring {
   opacity: 0;

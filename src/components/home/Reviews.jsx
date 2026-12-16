@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { animate, stagger } from 'animejs';
-import { IconStar, IconArrow } from '../Icons.jsx';
+import { IconPause, IconPlay, IconStar, IconArrow } from '../Icons.jsx';
 
 // IMPORTANTE: reseñas de EJEMPLO. Reemplazar por reseñas reales de clientes antes de publicar.
 const REVIEWS = [
@@ -17,6 +17,7 @@ const COLORS = ['#e30d04', '#8e0a05', '#4a4a4a', '#111111'];
 function Card({ r, i }) {
   const ref = useRef(null);
   const onMove = (e) => {
+    if (e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const el = ref.current;
     const rect = el.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
@@ -69,6 +70,9 @@ export default function Reviews() {
   const [index, setIndex] = useState(0);
   const [perView, setPerView] = useState(3);
   const paused = useRef(false);
+  // Pausa explícita (WCAG 2.2.2): el carrusel avanza solo, así que tiene que poder detenerse
+  const [stopped, setStopped] = useState(false);
+  const [autoplay, setAutoplay] = useState(false);
   const max = Math.max(0, REVIEWS.length - perView);
 
   useEffect(() => {
@@ -85,12 +89,20 @@ export default function Reviews() {
   const go = useCallback((d) => setIndex((i) => (i + d > max ? 0 : i + d < 0 ? max : i + d)), [max]);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setAutoplay(!mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!autoplay || stopped) return;
     const id = setInterval(() => {
       if (!paused.current && document.visibilityState === 'visible') go(1);
     }, 4800);
     return () => clearInterval(id);
-  }, [go]);
+  }, [go, autoplay, stopped]);
 
   const avg = (REVIEWS.reduce((a, r) => a + r.stars, 0) / REVIEWS.length).toFixed(1).replace('.', ',');
 
@@ -109,6 +121,15 @@ export default function Reviews() {
             </p>
           </div>
           <div className="reviews__nav">
+            {autoplay && (
+              <button
+                className="reviews__btn"
+                onClick={() => setStopped((v) => !v)}
+                aria-label={stopped ? 'Reanudar el pase automático de reseñas' : 'Pausar el pase automático de reseñas'}
+              >
+                {stopped ? <IconPlay /> : <IconPause />}
+              </button>
+            )}
             <button className="reviews__btn" onClick={() => go(-1)} aria-label="Reseña anterior">
               <IconArrow style={{ transform: 'scaleX(-1)' }} />
             </button>

@@ -47,8 +47,19 @@
   inset: 0;
   border-radius: inherit;
   border: 2px solid #1e8e4e;
-  animation: wa-ping 2.8s var(--ease-out) infinite;
+  opacity: 0;
   pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wa-float::before {
+    animation: wa-ping 2.8s var(--ease-out) infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wa-float:hover,
+  .wa-float:focus-visible {
+    transform: none;
+  }
 }
 @keyframes wa-ping {
   0% { transform: scale(1); opacity: 0.7; }

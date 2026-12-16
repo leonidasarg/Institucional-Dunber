@@ -144,7 +144,7 @@ export default function DepotMap() {
                 <span className="map__drop">
                   <span className="map__pulse" />
                   <span className="map__dot">
-                    <img src="/img/isotipo.png" alt="" width="20" height="20" />
+                    <img src="/img/isotipo.webp" alt="" width="20" height="20" />
                   </span>
                   <span className="map__label">{d.name}</span>
                 </span>

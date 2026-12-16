@@ -1,3 +1,40 @@
+/* Fuentes alojadas en el sitio (subset latino, licencia OFL en /fonts/OFL.txt) */
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/barlow-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/barlow-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-latin-700-normal.woff2') format('woff2');
+}
+
 :root {
   --rojo: #e30d04;
   --rojo-hover: #c90b03;
@@ -28,7 +65,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* El header fijo mide 84px: así el foco y los saltos a #anclas no quedan tapados (WCAG 2.4.11) */
+  scroll-padding-top: 100px;
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--rojo) var(--crema);
 }
@@ -40,8 +78,36 @@ body {
   line-height: 1.6;
   color: var(--negro);
   background: var(--blanco);
+  /* Mientras carga Barlow, la fuente de respaldo se escala a la misma altura de minúsculas */
+  font-size-adjust: from-font;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Transición entre páginas (View Transitions): el contenido hace un fundido corto,
+   mientras el header y el botón de WhatsApp quedan fijos en su lugar. */
+.site-header {
+  view-transition-name: site-header;
+}
+.wa-float {
+  view-transition-name: wa-float;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
 }
 
 ::selection {
@@ -99,6 +165,8 @@ h3 {
   letter-spacing: -0.01em;
   text-transform: uppercase;
   text-wrap: balance;
+  /* Títulos en mayúsculas: se iguala la altura de las mayúsculas */
+  font-size-adjust: cap-height from-font;
   margin: 0;
 }
 
@@ -221,18 +289,16 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  /* Sin movimiento: los elementos aparecen directamente en su estado final.
+     Cada componente decide en su CSS qué animaciones corre solo con no-preference. */
   .js .reveal:not(.is-in) {
     opacity: 1;
+    transform: none;
+  }
+  .js .reveal {
+    transition: none;
+  }
+  .btn:hover {
     transform: none;
   }
 }

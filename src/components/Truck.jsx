@@ -184,7 +184,7 @@ export default function Truck() {
                 </g>
 
                 {/* logos sobre la caja (fuera del espejo para que se lean bien) */}
-                <image href="/img/logo-dunber-blanco.png" x="74" y="62" width="196" height="91" />
+                <image href="/img/logo-dunber-blanco.webp" x="74" y="62" width="196" height="91" />
                 <circle cx="336" cy="112" r="50" fill="#fff" />
                 <image
                   href="/img/marcas/coca-cola.png"

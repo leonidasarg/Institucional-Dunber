@@ -10,7 +10,7 @@ export default function FinalCta() {
         </h2>
         <p className="lead">Dejanos tus datos y un vendedor de tu zona te contacta para darte de alta.</p>
         <div className="cta__actions">
-          <Link to="/contacto#formulario" className="btn">
+          <Link viewTransition to="/contacto#formulario" className="btn">
             Quiero ser cliente <IconArrow />
           </Link>
         </div>

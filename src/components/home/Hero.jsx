@@ -18,7 +18,7 @@ export default function Hero() {
           </h1>
           <p className="hero__lead">Distribuidores oficiales de Coca-Cola en todo el interior.</p>
           <div className="hero__actions">
-            <Link to="/contacto#formulario" className="btn btn--white">
+            <Link viewTransition to="/contacto#formulario" className="btn btn--white">
               Quiero ser cliente <IconArrow />
             </Link>
             <a className="btn btn--ghost" href={waLink()} target="_blank" rel="noopener noreferrer">

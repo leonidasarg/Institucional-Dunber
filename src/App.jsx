@@ -1,12 +1,8 @@
-import { useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import WhatsAppFloat from './components/WhatsAppFloat.jsx';
-import Home from './pages/Home.jsx';
-import Nosotros from './pages/Nosotros.jsx';
-import CompraOnline from './pages/CompraOnline.jsx';
-import Contacto from './pages/Contacto.jsx';
 
 const TITLES = {
   '/': 'Dunber S.A. | Distribuidora de bebidas de La Rioja · Distribuidor oficial Coca-Cola',
@@ -17,16 +13,18 @@ const TITLES = {
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
-  useEffect(() => {
+  // useLayoutEffect: el scroll se ajusta en el mismo cuadro en que cambia la página,
+  // así la transición entre páginas captura la vista nueva ya en su posición.
+  useLayoutEffect(() => {
     document.title = TITLES[pathname] || TITLES['/'];
     if (hash) {
       const el = document.getElementById(hash.slice(1));
       if (el) {
-        el.scrollIntoView();
+        el.scrollIntoView({ behavior: 'instant' });
         return;
       }
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname, hash]);
   return null;
 }
@@ -38,13 +36,7 @@ export default function App() {
       <ScrollManager />
       <Header />
       <main id="contenido">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/nosotros" element={<Nosotros />} />
-          <Route path="/compra-online" element={<CompraOnline />} />
-          <Route path="/contacto" element={<Contacto />} />
-          <Route path="*" element={<Home />} />
-        </Routes>
+        <Outlet />
       </main>
       <Footer />
       <WhatsAppFloat />
