@@ -13,12 +13,13 @@ return [
 
     // Quiénes reciben el aviso de cada lead nuevo
     'mail_to' => [
-        'hola@dunber.com.ar',
-        // 'ventas@dunber.com.ar',
+        'info@dunber.com.ar',
+        'lsalomon@dunber.com.ar',
+        'salomon@asgsa.com.ar',
     ],
 
     // Remitente: tiene que ser una casilla que exista en el dominio, si no DonWeb lo rechaza
-    'mail_from' => 'web@dunber.com.ar',
+    'mail_from' => 'info@dunber.com.ar',
     'mail_from_name' => 'Web Dunber',
 
     // Máximo de envíos por IP cada 10 minutos (anti-spam)

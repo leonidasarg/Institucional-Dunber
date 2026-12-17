@@ -151,7 +151,7 @@ if ($to) {
 
     $encode = static fn(string $s) => '=?UTF-8?B?' . base64_encode($s) . '?=';
     $subject = $encode('Nuevo lead web: ' . $lead['nombre'] . ($lead['localidad'] ? ' (' . $lead['localidad'] . ')' : ''));
-    $from = $config['mail_from'] ?? 'web@dunber.com.ar';
+    $from = $config['mail_from'] ?? 'info@dunber.com.ar';
     $headers = [
         'From: ' . $encode($config['mail_from_name'] ?? 'Web Dunber') . " <$from>",
         'MIME-Version: 1.0',

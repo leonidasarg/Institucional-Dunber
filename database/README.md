@@ -14,8 +14,9 @@ Si el servidor no responde, el formulario abre WhatsApp con la consulta cargada,
    Anotá nombre de la base, usuario, contraseña y host (suele ser `localhost`).
 2. **Crear la tabla:** abrí *phpMyAdmin* desde el mismo panel, elegí la base, pestaña *SQL*,
    pegá el contenido de [`leads.sql`](leads.sql) y ejecutá.
-3. **Casilla remitente:** creá la casilla `web@dunber.com.ar` (o la que uses en `mail_from`) en *Correo*.
-   DonWeb rechaza mails cuyo remitente no exista en el dominio.
+3. **Casilla remitente:** los avisos salen desde `info@dunber.com.ar` (`mail_from`), que tiene que existir
+   en *Correo* de DonWeb: rechaza mails cuyo remitente no exista en el dominio.
+   Llegan a info@dunber.com.ar, lsalomon@dunber.com.ar y salomon@asgsa.com.ar (`mail_to`).
 4. **Configuración:** copiá [`public/api/config.example.php`](../public/api/config.example.php),
    completá los datos de la base y los mails que reciben los leads, y subilo por el
    *Administrador de archivos* como `dunber-leads-config.php` **una carpeta arriba** de la raíz
