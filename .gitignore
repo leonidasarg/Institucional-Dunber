@@ -2,3 +2,5 @@ node_modules
 dist
 .vercel
 .DS_Store
+public/api/config.php
+dunber-leads-config.php

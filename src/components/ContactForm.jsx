@@ -3,6 +3,8 @@ import { waLink } from '../config.js';
 import { IconArrow } from './Icons.jsx';
 import './ContactForm.css';
 
+const LEADS_ENDPOINT = '/api/lead.php';
+
 const TIPOS = ['Kiosco', 'Supermercado', 'Almacén', 'Restaurant', 'Otro'];
 
 // Campos de cada versión, en el orden en que aparecen (sirve para llevar el foco al primer error)
@@ -32,7 +34,8 @@ function checkField(k, raw) {
 }
 
 /**
- * Formulario de contacto. La consulta se envía por WhatsApp con los datos ya cargados.
+ * Formulario de contacto. La consulta se guarda en la base de leads y llega por mail al equipo;
+ * si el servidor no responde, se abre WhatsApp con los datos ya cargados.
  * - variant="full": todos los campos (página Contacto).
  * - variant="short": solo nombre, teléfono, email y consulta (inicio).
  * `id` identifica el formulario (ancla) y prefija los ids de los campos para que no se repitan.
@@ -41,7 +44,8 @@ export default function ContactForm({ variant = 'full', id = 'formulario', title
   const order = FIELDS[variant];
   const [form, setForm] = useState(() => Object.fromEntries(order.map((k) => [k, ''])));
   const [errors, setErrors] = useState({});
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(null); // null | saved | whatsapp | limit
+  const honeypot = useRef(null);
   const [phase, setPhase] = useState('idle'); // idle | loading | done
   const fid = (k) => `${id}-${k}`;
 
@@ -83,7 +87,6 @@ export default function ContactForm({ variant = 'full', id = 'formulario', title
     return !first;
   };
 
-  // Cuando esté configurado el mail, se puede sumar el envío a SITE.email acá.
   const buildMessage = () => {
     const v = (k) => (form[k] || '').trim();
     return [
@@ -100,22 +103,65 @@ export default function ContactForm({ variant = 'full', id = 'formulario', title
       .join('\n');
   };
 
-  const submit = (ev) => {
+  // Guarda el lead en la base y avisa por mail (public/api/lead.php).
+  // Si el servidor no responde, se usa WhatsApp como respaldo para no perder la consulta.
+  const sendLead = async () => {
+    const payload = { origen: variant === 'short' ? 'inicio' : 'contacto', website: honeypot.current?.value || '' };
+    for (const k of order) payload[k] = form[k].trim();
+    const res = await fetch(LEADS_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { status: res.status, data };
+  };
+
+  const openWhatsApp = () => {
+    const url = waLink(buildMessage());
+    // Sin 'noopener' en los features: con él window.open devuelve null y no se puede detectar un bloqueo
+    const win = window.open(url, '_blank');
+    if (win) win.opener = null;
+    else window.location.href = url;
+  };
+
+  const submit = async (ev) => {
     ev.preventDefault();
     if (phase !== 'idle' || !validate()) return;
-    const url = waLink(buildMessage());
-    setSent(false);
+    setSent(null);
     setPhase('loading');
-    // Círculo "pensando" → check → abre WhatsApp
-    setTimeout(() => setPhase('done'), 1300);
-    setTimeout(() => {
-      // Sin 'noopener' en los features: con él window.open devuelve null y no se puede detectar un bloqueo
-      const win = window.open(url, '_blank');
-      if (win) win.opener = null;
-      else window.location.href = url;
-      setSent(true);
-    }, 2000);
-    setTimeout(() => setPhase('idle'), 4200);
+    const started = Date.now();
+    let result;
+    try {
+      result = await sendLead();
+    } catch {
+      result = { status: 0, data: {} };
+    }
+    // Deja ver el círculo "pensando" al menos un momento
+    await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started))));
+
+    if (result.status === 422 && result.data.errors) {
+      setPhase('idle');
+      setErrors(result.data.errors);
+      const first = order.find((k) => result.data.errors[k]);
+      if (first) document.getElementById(fid(first))?.focus();
+      return;
+    }
+    setPhase('done');
+    if (result.data.ok) {
+      setSent('saved');
+      setForm(Object.fromEntries(order.map((k) => [k, ''])));
+      touched.current.clear();
+    } else if (result.status === 429) {
+      setSent('limit');
+    } else {
+      // Falla del servidor o sin conexión: la consulta sale por WhatsApp
+      setTimeout(() => {
+        openWhatsApp();
+        setSent('whatsapp');
+      }, 600);
+    }
+    setTimeout(() => setPhase('idle'), 2600);
   };
 
   const field = (k, label, props = {}) => {
@@ -203,16 +249,39 @@ export default function ContactForm({ variant = 'full', id = 'formulario', title
             <path className="send-btn__check" d="M14 27 L22.5 35.5 L39 17" />
           </svg>
         </button>
-        <p className="contact__hint">Se abre WhatsApp con tu consulta lista para mandar.</p>
+        <p className="contact__hint">Te respondemos en el día por teléfono o WhatsApp.</p>
+      </div>
+      {/* Campo trampa para bots: invisible para las personas y los lectores de pantalla */}
+      <div className="contact__hp" aria-hidden="true">
+        <label htmlFor={fid('website')}>No completar</label>
+        <input id={fid('website')} name="website" ref={honeypot} tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
       <div aria-live="polite">
-        {sent && (
+        {sent === 'saved' && (
           <p className="contact__msg is-ok">
-            ¡Listo! Terminá de enviar el mensaje en WhatsApp. Si no se abrió,{' '}
+            ¡Recibimos tu consulta! Te contactamos en el día. Si preferís,{' '}
+            <a href={waLink()} target="_blank" rel="noopener noreferrer">
+              escribinos por WhatsApp
+            </a>
+            .
+          </p>
+        )}
+        {sent === 'whatsapp' && (
+          <p className="contact__msg is-ok">
+            Terminá de enviar el mensaje en WhatsApp. Si no se abrió,{' '}
             <a href={waLink(buildMessage())} target="_blank" rel="noopener noreferrer">
               tocá acá para enviar la consulta
             </a>
             .
+          </p>
+        )}
+        {sent === 'limit' && (
+          <p className="contact__msg">
+            Ya recibimos varias consultas seguidas.{' '}
+            <a href={waLink(buildMessage())} target="_blank" rel="noopener noreferrer">
+              Escribinos por WhatsApp
+            </a>{' '}
+            y te respondemos enseguida.
           </p>
         )}
       </div>
