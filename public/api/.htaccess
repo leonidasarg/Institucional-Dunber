@@ -1,0 +1,4 @@
+# El archivo de configuración tiene la contraseña de la base: nunca se sirve.
+<FilesMatch "^config.*\.php$">
+  Require all denied
+</FilesMatch>

@@ -206,3 +206,12 @@
     transform: scale(1.12);
   }
 }
+
+/* Campo trampa anti-bots: fuera de la vista sin usar display:none (algunos bots lo detectan) */
+.contact__hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
