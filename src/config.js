@@ -6,6 +6,8 @@ export const SITE = {
   whatsapp: '5493826401559',
   whatsappDisplay: '+54 9 3826 40-1559',
   email: 'hola@dunber.com.ar',
+  // Donde se guardan las consultas del formulario (CRM). Vacío = solo WhatsApp.
+  crmLeadUrl: 'https://crm.dunber.com.ar/api/lead',
   storeUrl: 'https://dunberbebidas.com.ar',
   storeDisplay: 'dunberbebidas.com.ar',
   instagram: '',
