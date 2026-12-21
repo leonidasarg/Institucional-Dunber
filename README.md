@@ -17,7 +17,9 @@ npm run dev      # http://localhost:5173
 npm run build    # genera dist/
 ```
 
-En Vercel: framework **Vite**, build `npm run build`, salida `dist`. `vercel.json` ya resuelve las rutas del SPA.
+## Publicación
+
+Cada cambio en `main` se compila solo (GitHub Actions, `.github/workflows/deploy.yml`): el resultado queda en la rama `deploy` y se sube por FTP a DonWeb. Para la subida hay que cargar los secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` y `FTP_DIR` en Settings → Secrets and variables → Actions. Para volver a publicar sin cambios: Actions → Compilar para DonWeb → Run workflow.
 
 ## Pendientes de completar (src/config.js)
 

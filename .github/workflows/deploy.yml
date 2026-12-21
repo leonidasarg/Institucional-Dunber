@@ -1,5 +1,11 @@
-# Compila el sitio en cada cambio de main y publica el resultado (dist/)
-# en la rama "deploy", que es la que DonWeb despliega en dunber.com.ar.
+# Compila el sitio en cada cambio de main, guarda el resultado (dist/) en la rama "deploy"
+# y lo sube por FTP a DonWeb (dunber.com.ar).
+# Secrets del repo (Settings → Secrets and variables → Actions):
+#   FTP_SERVER    servidor FTP de DonWeb (ej. ftp.dunber.com.ar)
+#   FTP_USERNAME  usuario FTP
+#   FTP_PASSWORD  contraseña FTP
+#   FTP_DIR       carpeta del sitio en el servidor, terminada en / (ej. /httpdocs/)
+# Mientras falte alguno, el paso del FTP se saltea y el resto funciona igual.
 name: Compilar para DonWeb
 
 on:
@@ -34,3 +40,29 @@ jobs:
           git add -A
           git commit -q -m "Compilado de ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" deploy
+
+      - name: Revisar datos del FTP
+        id: ftp
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_DIR }}
+        run: |
+          if [ -n "$FTP_SERVER" ] && [ -n "$FTP_USERNAME" ] && [ -n "$FTP_PASSWORD" ] && [ -n "$FTP_DIR" ]; then
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Faltan secrets del FTP (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_DIR): no se subió a DonWeb."
+          fi
+
+      # Sube solo lo que cambió (guarda un .ftp-deploy-sync-state.json en el servidor).
+      # No borra archivos del servidor que no estén en dist/.
+      - name: Subir a DonWeb por FTP
+        if: steps.ftp.outputs.listo == 'si'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_DIR }}
+          local-dir: ./dist/
