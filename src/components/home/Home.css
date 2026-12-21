@@ -899,6 +899,16 @@
   .values__list {
     grid-template-columns: 1fr;
   }
+  .values__item {
+    text-align: center;
+  }
+  .values__icon {
+    margin-inline: auto;
+  }
+  .values__item p {
+    max-width: 34ch;
+    margin-inline: auto;
+  }
   .faq__panel p {
     padding-right: 0;
   }
