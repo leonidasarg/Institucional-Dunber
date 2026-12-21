@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { waLink } from '../config.js';
 import { track } from '../lib/track.js';
+import { sendLead } from '../lib/lead.js';
 import { IconArrow } from './Icons.jsx';
 import './ContactForm.css';
 
@@ -44,6 +45,8 @@ export default function ContactForm({ variant = 'full', id = 'formulario', title
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
   const [phase, setPhase] = useState('idle'); // idle | loading | done
+  // Campo trampa para robots: una persona no lo ve ni lo completa
+  const trap = useRef(null);
   const fid = (k) => `${id}-${k}`;
 
   // Los errores aparecen recién cuando la persona terminó con un campo (al salir de él),
@@ -84,7 +87,6 @@ export default function ContactForm({ variant = 'full', id = 'formulario', title
     return !first;
   };
 
-  // Cuando esté configurado el mail, se puede sumar el envío a SITE.email acá.
   const buildMessage = () => {
     const v = (k) => (form[k] || '').trim();
     return [
@@ -106,6 +108,12 @@ export default function ContactForm({ variant = 'full', id = 'formulario', title
     if (phase !== 'idle' || !validate()) return;
     const url = waLink(buildMessage());
     track('generate_lead', { form: 'contacto', tipo_cliente: form.tipo || '', localidad: form.localidad || '' });
+    // La consulta queda guardada en el CRM; WhatsApp se abre igual aunque el CRM no conteste.
+    sendLead({
+      ...Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()])),
+      form: variant === 'full' ? 'contacto' : 'inicio',
+      sitio_web: trap.current?.value || '',
+    });
     setSent(false);
     setPhase('loading');
     // Círculo "pensando" → check → abre WhatsApp
@@ -189,6 +197,11 @@ export default function ContactForm({ variant = 'full', id = 'formulario', title
           {mensaje}
         </>
       )}
+
+      <div className="sr-only" aria-hidden="true">
+        <label htmlFor={fid('sitio_web')}>No completar</label>
+        <input id={fid('sitio_web')} ref={trap} name="sitio_web" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
 
       <div className="contact__actions">
         <button
