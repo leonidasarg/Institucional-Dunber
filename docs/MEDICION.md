@@ -56,5 +56,6 @@ Probar con **Vista previa** de GTM y con la extensión *Meta Pixel Helper*; desp
 ## 4. Robots
 
 - `dunber.com.ar/robots.txt`: permite todo y declara el sitemap (`public/robots.txt`).
-- `crm.dunber.com.ar/robots.txt`: `Disallow: /` (repo `crm-dunber`), más `X-Robots-Tag: noindex, nofollow` en `web.config` e `index.php` y `<meta name="robots" content="noindex, nofollow">` en las vistas.
+- `crm.dunber.com.ar`: no se indexa. Todas las respuestas llevan `X-Robots-Tag: noindex, nofollow` (`web.config` e `index.php`) y las vistas `<meta name="robots" content="noindex, nofollow">`.
+  Su robots.txt **no** bloquea el rastreo a propósito: con `Disallow: /` Google no podría leer el noindex y podría listar la dirección suelta si alguien la enlaza.
   Cada subdominio tiene su propio robots.txt: el del sitio principal no alcanza al CRM.

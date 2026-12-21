@@ -1,5 +1,5 @@
 # Sitio institucional de Dunber S.A. (dunber.com.ar)
-# El CRM (crm.dunber.com.ar) es otro host: tiene su propio robots.txt que bloquea todo.
+# El CRM (crm.dunber.com.ar) es otro host: tiene su propio robots.txt y noindex en todas sus páginas.
 User-agent: *
 Allow: /
 
