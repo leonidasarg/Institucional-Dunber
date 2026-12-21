@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { waLink } from '../config.js';
+import { track } from '../lib/track.js';
 import { IconArrow } from './Icons.jsx';
 import './ContactForm.css';
 
@@ -104,6 +105,7 @@ export default function ContactForm({ variant = 'full', id = 'formulario', title
     ev.preventDefault();
     if (phase !== 'idle' || !validate()) return;
     const url = waLink(buildMessage());
+    track('generate_lead', { form: 'contacto', tipo_cliente: form.tipo || '', localidad: form.localidad || '' });
     setSent(false);
     setPhase('loading');
     // Círculo "pensando" → check → abre WhatsApp
